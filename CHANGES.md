@@ -1,5 +1,13 @@
 # Changes
 
+## 0.19.1
+
+- [Add `AFLRS_NO_UPDATE_CHECK` environment variable to disable the AFLplusplus update check](https://github.com/rust-fuzz/afl.rs/commit/5abca2d77c2e15d57ed125745c56a374602da223)
+- [Fix build on aarch64 Linux by inlining atomics](https://github.com/rust-fuzz/afl.rs/commit/030fbc643e241ef4f357324a8c5a44b31219b2d1)
+- [List supported environment variables in `cargo afl --help`](https://github.com/rust-fuzz/afl.rs/commit/314e1fe97ef693494623caf3d2ca1bdd4b87f138)
+- [Fix handling of `cargo afl config --update --plugins`](https://github.com/rust-fuzz/afl.rs/commit/567c7db4c0c9229cedb12723569ea038eaabbfac)
+- [Build plugins on `cargo afl config --plugins` when AFLplusplus is already up to date](https://github.com/rust-fuzz/afl.rs/commit/a9edb2278cd789e3ed502b731d873b65807a00c4)
+
 ## 0.19.0
 
 - [Upgrade AFLplusplus to 5.03c](https://github.com/rust-fuzz/afl.rs/commit/d40bb93e93e5109a40edb74e39fce3ce11dcdd7a)
