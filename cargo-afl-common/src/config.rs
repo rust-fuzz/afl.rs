@@ -231,6 +231,20 @@ fn build_afl(args: &Args, work_dir: &Path) -> Result<()> {
         .env("PREFIX", "")
         .env_remove("DEBUG");
 
+    // On aarch64 Linux, C compilers default to outline atomics, i.e., calls to `__aarch64_*`
+    // helpers that live in the static libgcc (or compiler-rt builtins). rustc does not link that
+    // library after `afl-compiler-rt.o`, so the helpers would be undefined at link time. Inline
+    // atomics keep the object file self-contained.
+    // See: https://github.com/rust-fuzz/afl.rs/issues/755
+    if cfg!(all(target_arch = "aarch64", target_os = "linux")) {
+        let mut cppflags = std::env::var("CPPFLAGS").unwrap_or_default();
+        if !cppflags.is_empty() {
+            cppflags.push(' ');
+        }
+        cppflags.push_str("-mno-outline-atomics");
+        command.env("CPPFLAGS", cppflags);
+    }
+
     if args.plugins {
         let llvm_config = check_llvm_and_get_config()?;
         command.env("LLVM_CONFIG", llvm_config);
