@@ -147,9 +147,6 @@ fn cargo_afl_build_command(home: &Path, cargo_afl: &Path) -> Command {
     command
 }
 
-// This test must be ignored while a release with a new minor version is being published,
-// since `cargo-afl`'s dependency on `cargo-afl-common` cannot be resolved from crates.io until then.
-// #[ignore = "while afl.rs 0.19 is being published"]
 #[parameterized(
     afl = { "afl" },
     cargo_afl = { "cargo-afl" },
