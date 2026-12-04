@@ -147,6 +147,8 @@ fn cargo_afl_build_command(home: &Path, cargo_afl: &Path) -> Command {
     command
 }
 
+// This test must be ignored while a release with a new minor version is being published,
+// since `cargo-afl`'s dependency on `cargo-afl-common` cannot be resolved from crates.io until then.
 // #[ignore = "while afl.rs 0.19 is being published"]
 #[parameterized(
     afl = { "afl" },
@@ -154,8 +156,16 @@ fn cargo_afl_build_command(home: &Path, cargo_afl: &Path) -> Command {
     cargo_afl_common = { "cargo-afl-common" },
 )]
 fn package(subdir: &str) {
+    // `cargo package` verifies `cargo-afl` against the `cargo-afl-common` published on crates.io,
+    // not the one in this repository. Use a separate target directory so that the resulting
+    // `cargo-afl` binary does not overwrite the one in the workspace's target directory, which
+    // other tests rely on. The two can disagree on where the AFL LLVM runtime is located when the
+    // local and published versions of `cargo-afl-common` differ.
+    let target_dir = tempdir().unwrap();
+
     Command::new("cargo")
-        .args(["package", "--allow-dirty"])
+        .args(["package", "--allow-dirty", "--target-dir"])
+        .arg(target_dir.path())
         .current_dir(Path::new("..").join(subdir))
         .assert()
         .success();
