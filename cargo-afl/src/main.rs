@@ -7,7 +7,24 @@ use std::path::Path;
 use std::process::{self, Command, Stdio};
 
 const HELP: &str = "In addition to the subcommands above, Cargo subcommands are also \
-supported (see `cargo help` for a list of all Cargo subcommands).";
+supported (see `cargo help` for a list of all Cargo subcommands).
+
+Environment variables:
+  AFLRS_NO_CMPLOG        Omit CMPLOG instrumentation when building (only relevant when AFL++
+                         plugins are installed)
+  AFLRS_NO_UPDATE_CHECK  Do not check whether a newer AFL++ version is available
+  AFLRS_REQUIRE_PLUGINS  Fail when building if AFL++ plugins are not installed
+  AFL_NO_CFG_FUZZING     Build with `--cfg no_fuzzing` instead of `--cfg fuzzing`
+  AFL_OPT_LEVEL          Optimization level to build with (default: 3)
+  AFL_FUZZER_LOOPCOUNT   Number of inputs a fuzz target processes before it exits (default:
+                         unlimited); read by the fuzz target, not by cargo-afl
+  LLVM_CONFIG            `llvm-config` to use when building AFL++ plugins with `cargo afl config
+                         --plugins`
+  NO_SUDO                Run `afl-system-config` without sudo
+
+RUSTFLAGS, RUSTDOCFLAGS, ASAN_OPTIONS and TSAN_OPTIONS are appended to the values set by \
+cargo-afl. Other variables, including AFL++'s own `AFL_*` variables, are passed through \
+unchanged.";
 const AFLPLUSPLUS_VERSION_URL: &str =
     "https://raw.githubusercontent.com/AFLplusplus/AFLplusplus/stable/include/config.h";
 
