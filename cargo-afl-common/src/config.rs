@@ -62,9 +62,12 @@ pub fn config(args: &Args) -> Result<()> {
         );
     }
 
-    // smoelius: If updating and AFL++ was built with plugins before, build with plugins again.
+    let plugins_installed = matches!(common::plugins_installed(), Ok(true));
+
+    // Build with plugins if `--plugins` was passed. Additionally, if updating and AFL++ was built
+    // with plugins before, build with plugins again.
     let args = Args {
-        plugins: args.plugins || (args.update && matches!(common::plugins_installed(), Ok(true))),
+        plugins: args.plugins || (args.update && plugins_installed),
         tag: args.tag.clone(),
         ..*args
     };
@@ -98,7 +101,11 @@ pub fn config(args: &Args) -> Result<()> {
 
         let rev_curr = rev(&aflplusplus_dir)?;
 
-        if rev_prev == Some(rev_curr) && !args.force {
+        // If `--plugins` was passed but plugins are not installed, there is still work to do even
+        // if AFL++ is already up to date.
+        let plugins_missing = args.plugins && !plugins_installed;
+
+        if rev_prev == Some(rev_curr) && !args.force && !plugins_missing {
             eprintln!("Nothing to do. Pass `--force` to force rebuilding.");
             return Ok(());
         }
