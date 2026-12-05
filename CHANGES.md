@@ -1,5 +1,9 @@
 # Changes
 
+## 0.19.2
+
+- [Republish with the AFLplusplus submodule, which was missing from `cargo-afl-common` 0.19.1](https://github.com/rust-fuzz/afl.rs/issues/760)
+
 ## 0.19.1
 
 - [Add `AFLRS_NO_UPDATE_CHECK` environment variable to disable the AFLplusplus update check](https://github.com/rust-fuzz/afl.rs/commit/5abca2d77c2e15d57ed125745c56a374602da223)
