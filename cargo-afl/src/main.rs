@@ -17,7 +17,8 @@ Environment variables:
   AFL_NO_CFG_FUZZING     Build with `--cfg no_fuzzing` instead of `--cfg fuzzing`
   AFL_OPT_LEVEL          Optimization level to build with (default: 3)
   AFL_FUZZER_LOOPCOUNT   Number of inputs a fuzz target processes before it exits (default:
-                         unlimited); read by the fuzz target, not by cargo-afl
+                         unlimited); read by the fuzz target. `cargo afl tmin`
+                         sets it to 1 if unset
   LLVM_CONFIG            `llvm-config` to use when building AFL++ plugins with `cargo afl config
                          --plugins`
   NO_SUDO                Run `afl-system-config` without sudo
@@ -299,6 +300,12 @@ where
         Command::new(cmd_path)
     };
     cmd.args(args);
+
+    // afl-tmin does not minimize inputs for a target in persistent mode, which `fuzz!` uses by
+    // default.
+    if tool == "afl-tmin" && env::var_os("AFL_FUZZER_LOOPCOUNT").is_none() {
+        cmd.env("AFL_FUZZER_LOOPCOUNT", "1");
+    }
 
     let status = cmd.status().unwrap();
 
