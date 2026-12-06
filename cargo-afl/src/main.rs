@@ -17,7 +17,7 @@ Environment variables:
   AFL_NO_CFG_FUZZING     Build with `--cfg no_fuzzing` instead of `--cfg fuzzing`
   AFL_OPT_LEVEL          Optimization level to build with (default: 3)
   AFL_FUZZER_LOOPCOUNT   Number of inputs a fuzz target processes before it exits (default:
-                         unlimited); read by the fuzz target, not by cargo-afl. `cargo afl tmin`
+                         unlimited); read by the fuzz target. `cargo afl tmin`
                          sets it to 1 if unset
   LLVM_CONFIG            `llvm-config` to use when building AFL++ plugins with `cargo afl config
                          --plugins`
