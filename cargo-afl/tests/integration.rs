@@ -125,6 +125,26 @@ fn integration_fuzz_with_reset() {
     );
 }
 
+#[test]
+fn integration_tmin() {
+    let temp_dir = tempfile::TempDir::new().expect("Could not create temporary directory");
+    let input = temp_dir.path().join("input");
+    let output = temp_dir.path().join("output");
+    // `hello` does not crash on this input, so `afl-tmin` minimizes it by coverage.
+    std::fs::write(&input, "bbbbbbbb\n").unwrap();
+    let status = process::Command::new(cargo_afl_path())
+        .args(["afl", "tmin", "-i"])
+        .arg(&input)
+        .arg("-o")
+        .arg(&output)
+        .arg("--")
+        .arg(examples_path("hello"))
+        .status()
+        .expect("Could not run cargo afl tmin");
+    assert!(status.success());
+    assert!(std::fs::metadata(&output).unwrap().len() < std::fs::metadata(&input).unwrap().len());
+}
+
 fn fuzz_example(name: &str, should_crash: bool) {
     let temp_dir = fuzz_example_with_envs(name, 5, &[("AFL_BENCH_UNTIL_CRASH", "1")]);
     let temp_dir_path = temp_dir.path();
